@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KBS 지역국 비전 2035: 디지털 혁신 장기 계획</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+        .tab-btn.active {
+            background-color: #1d4ed8;
+            color: white;
+            border-color: #1d4ed8;
+        }
+        .tab-btn {
+            transition: all 0.3s ease;
+        }
+        .section-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .section-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .roadmap-line {
+            width: 4px;
+            background-color: #93c5fd;
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 20px;
+        }
+        .roadmap-node {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: #2563eb;
+            position: absolute;
+            left: 10px;
+            border: 4px solid #eff6ff;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- Chosen Palette: Trust Blue & Digital Cyan (Background: Slate 50, Text: Slate 900, Primary: Blue 700, Secondary: Cyan 600, Alert: Red 500) -->
+    <!-- Application Structure Plan: A dashboard-style SPA with tabbed navigation. Designed to logically guide stakeholders through the crisis context first, then present specific actionable 10-year strategies for News, Cultural Programs, and Digital Tech, ending with a chronological roadmap. This prevents information overload while keeping all critical strategic pillars accessible in one view. -->
+    <!-- Visualization & Content Choices: 
+         1. Crisis Context -> Line Chart (Media Consumption Shift) -> Shows urgency -> Chart.js
+         2. News Strategy -> Radar Chart (Traditional vs. Future) -> Highlights qualitative shift -> Chart.js
+         3. Budget/Focus Shift -> Doughnut Chart (Resource Allocation) -> Visualizes structural change -> Chart.js
+         4. Roadmap -> HTML/CSS Timeline -> Clear phased execution -> Tailwind/CSS 
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="bg-blue-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-6 max-w-6xl flex flex-col md:flex-row justify-between items-center">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold tracking-tight">KBS 지역국 비전 2035</h1>
+                <p class="text-blue-200 mt-1 text-sm md:text-base">디지털 생존과 하이퍼 로컬(Hyper-local) 공영 미디어로의 도약</p>
+            </div>
+            <div class="mt-4 md:mt-0 text-right">
+                <span class="inline-block bg-red-600 text-white text-xs px-2 py-1 rounded-full font-bold tracking-wider">위기 극복 특별 계획</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 mt-8 max-w-6xl">
+        
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8 border-t-4 border-red-500">
+            <h2 class="text-xl font-bold text-gray-800 mb-2">총괄 요약 (Executive Summary)</h2>
+            <p class="text-gray-600 leading-relaxed">
+                현재 KBS 지역국은 막대한 경영 적자와 선형(Linear) TV 시청률 급감이라는 전례 없는 생존 위기에 직면해 있습니다. 본 10년 장기 계획은 이러한 위기를 타개하기 위해 <strong>'디지털 퍼스트(Digital-First)'</strong> 체제로의 전면 전환을 목표로 합니다. 단순한 기술 도입을 넘어, <strong>보도(하이퍼 로컬 및 데이터 저널리즘)</strong>와 <strong>교양(지역 크리에이터 협업 및 인터랙티브 포맷)</strong> 콘텐츠의 본질적인 진화를 제시합니다.
+            </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-8 justify-center md:justify-start" id="tab-container">
+            <button class="tab-btn active px-5 py-3 rounded-lg border border-gray-300 font-medium text-gray-600 hover:bg-gray-50 flex items-center gap-2" data-target="status">
+                <span class="text-xl">&#128200;</span> 현황 및 위기 진단
+            </button>
+            <button class="tab-btn px-5 py-3 rounded-lg border border-gray-300 font-medium text-gray-600 hover:bg-gray-50 flex items-center gap-2" data-target="news">
+                <span class="text-xl">&#128240;</span> 보도 발전 방향
+            </button>
+            <button class="tab-btn px-5 py-3 rounded-lg border border-gray-300 font-medium text-gray-600 hover:bg-gray-50 flex items-center gap-2" data-target="culture">
+                <span class="text-xl">&#127916;</span> 교양 프로그램 혁신
+            </button>
+            <button class="tab-btn px-5 py-3 rounded-lg border border-gray-300 font-medium text-gray-600 hover:bg-gray-50 flex items-center gap-2" data-target="digital">
+                <span class="text-xl">&#128187;</span> 디지털 기술 전략
+            </button>
+            <button class="tab-btn px-5 py-3 rounded-lg border border-gray-300 font-medium text-gray-600 hover:bg-gray-50 flex items-center gap-2" data-target="roadmap">
+                <span class="text-xl">&#128640;</span> 10년 실행 로드맵
+            </button>
+        </div>
+
+        <section id="status" class="section-content active">
+            <div class="bg-white rounded-xl shadow p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-gray-800 border-b pb-4 mb-6">현황 및 위기 진단: 왜 지금 변해야 하는가?</h2>
+                <p class="mb-6 text-gray-700 leading-relaxed">
+                    지역 방송은 심각한 재정 압박, 지역 인구 소멸, 그리고 시청자의 모바일/OTT 이동이라는 삼중고에 처해 있습니다. 기존의 지상파 송출 중심의 인프라와 관행으로는 향후 5년 내 경쟁력을 완전히 상실할 것이라는 언론학계의 공통된 지적이 존재합니다.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <div class="bg-red-50 p-4 rounded-lg border border-red-100 mb-4">
+                            <h3 class="font-bold text-red-800 mb-2">&#9888; 핵심 위기 요소</h3>
+                            <ul class="list-disc pl-5 text-red-700 space-y-1">
+                                <li><strong>선형 TV 이탈:</strong> 2030세대 지역방송 시청률 연평균 15% 감소</li>
+                                <li><strong>수익 구조 악화:</strong> 수신료 및 광고 수익 정체로 인한 제작비 축소 악순환</li>
+                                <li><strong>디지털 대응 미흡:</strong> 여전히 TV 본방송 위주의 제작 워크플로우 고수</li>
+                            </ul>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                            <h3 class="font-bold text-blue-800 mb-2">&#128161; 기회 및 해법</h3>
+                            <p class="text-blue-900 text-sm leading-relaxed">
+                                '지역성(Locality)'은 글로벌 플랫폼(넷플릭스, 유튜브 등)이 대체할 수 없는 유일한 가치입니다. 지역국은 파편화된 지역 커뮤니티의 '허브' 역할을 수행하는 하이퍼 로컬 뉴스룸 및 디지털 플랫폼으로 진화해야 합니다.
+                            </p>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-center font-bold text-gray-700 mb-4">플랫폼별 미디어 소비 시간 추이 및 전망 (지역 기준)</h3>
+                        <div class="chart-container">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="news" class="section-content">
+            <div class="bg-white rounded-xl shadow p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-gray-800 border-b pb-4 mb-6">보도 발전 방향: 하이퍼 로컬 & 데이터 저널리즘</h2>
+                <p class="mb-6 text-gray-700 leading-relaxed">
+                    단순 발생을 나열하는 백화점식 뉴스를 폐지하고, 지역민의 삶에 직접적 영향을 미치는 <strong>초밀착(Hyper-local) 이슈</strong>와 데이터를 기반으로 한 <strong>심층 탐사 보도</strong>로 무게중심을 이동합니다.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-gray-50 rounded-xl p-5 border border-gray-200">
+                        <div class="text-3xl mb-3">&#128269;</div>
+                        <h3 class="font-bold text-lg mb-2 text-gray-800">데이터 저널리즘 센터화</h3>
+                        <p class="text-sm text-gray-600">지자체 예산, 부동산, 환경 데이터를 분석하는 지역국 단위의 데이터 저널리즘 팀을 신설. 지역 권력에 대한 과학적 감시망 구축.</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-5 border border-gray-200">
+                        <div class="text-3xl mb-3">&#128241;</div>
+                        <h3 class="font-bold text-lg mb-2 text-gray-800">모바일 속보/재난망</h3>
+                        <p class="text-sm text-gray-600">메인 뉴스(9시)를 기다리지 않고, 지역 재난이나 긴급 현안 발생 시 모바일 앱/SNS를 통해 즉각적인 라이브 방송 및 속보 체제 가동.</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-5 border border-gray-200">
+                        <div class="text-3xl mb-3">&#128172;</div>
+                        <h3 class="font-bold text-lg mb-2 text-gray-800">솔루션 저널리즘 도입</h3>
+                        <p class="text-sm text-gray-600">지역 문제(지방소멸, 청년유출)를 지적하는 것에 그치지 않고, 대안을 탐색하고 시민 토론을 이끌어내는 공론장 역할 강화.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-gray-100 p-4">
+                    <h3 class="text-center font-bold text-gray-700 mb-2">보도 패러다임의 전환 (현재 vs 2035 목표)</h3>
+                    <div class="chart-container" style="height: 400px; max-height: 450px;">
+                        <canvas id="newsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="culture" class="section-content">
+            <div class="bg-white rounded-xl shadow p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-gray-800 border-b pb-4 mb-6">교양 프로그램 발전: 로컬 크리에이터 랩(Lab) & 인터랙티브</h2>
+                <p class="mb-6 text-gray-700 leading-relaxed">
+                    본사 프로그램의 하위 호환에 머물렀던 과거의 제작 방식에서 벗어나, 지역의 특수성을 살린 오리지널 콘텐츠를 생산합니다. <strong>오픈 이노베이션</strong>을 통해 지역 내 재능 있는 창작자들과 협업하는 플랫폼으로 진화합니다.
+                </p>
+
+                <div class="space-y-6">
+                    <div class="flex flex-col md:flex-row gap-6 items-start bg-gradient-to-r from-teal-50 to-white p-5 rounded-lg border border-teal-100">
+                        <div class="bg-teal-500 text-white font-bold py-2 px-4 rounded shadow shrink-0 w-full md:w-32 text-center">전략 1</div>
+                        <div>
+                            <h3 class="font-bold text-lg text-teal-900 mb-2">오픈 로컬 크리에이터 랩 (Open Local Creator Lab)</h3>
+                            <p class="text-gray-700 text-sm">지역 방송국의 시설, 아카이브, 장비를 지역 독립 PD 및 유튜브 크리에이터에게 개방하여 공동 기획/제작 수행. 이를 통해 젊고 트렌디한 감각 수혈 및 제작비 효율화 달성.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row gap-6 items-start bg-gradient-to-r from-purple-50 to-white p-5 rounded-lg border border-purple-100">
+                        <div class="bg-purple-500 text-white font-bold py-2 px-4 rounded shadow shrink-0 w-full md:w-32 text-center">전략 2</div>
+                        <div>
+                            <h3 class="font-bold text-lg text-purple-900 mb-2">숏폼 다큐 & 지역 소멸 아카이빙 프로젝트</h3>
+                            <p class="text-gray-700 text-sm">무거운 장편 다큐멘터리 대신, 유튜브 릴스/쇼츠에 적합한 1~3분 분량의 시리얼(Serial) 다큐 제작. 변화하는 지역의 모습과 소멸 위기의 마을들을 고화질 디지털 자산으로 영구 아카이빙.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row gap-6 items-start bg-gradient-to-r from-orange-50 to-white p-5 rounded-lg border border-orange-100">
+                        <div class="bg-orange-500 text-white font-bold py-2 px-4 rounded shadow shrink-0 w-full md:w-32 text-center">전략 3</div>
+                        <div>
+                            <h3 class="font-bold text-lg text-orange-900 mb-2">메타버스 및 인터랙티브 포맷 실험</h3>
+                            <p class="text-gray-700 text-sm">지역 명소, 축제, 역사적 사건을 디지털 트윈/메타버스로 구현하여 시청자가 직접 참여하는 인터랙티브 교양 콘텐츠 개발. 단순 시청을 넘어 '체험'을 제공.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="digital" class="section-content">
+            <div class="bg-white rounded-xl shadow p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-gray-800 border-b pb-4 mb-6">디지털 기술 발전: AI 워크플로우 & 클라우드 인프라</h2>
+                <p class="mb-6 text-gray-700 leading-relaxed">
+                    회사의 어려운 재정 상황을 타개할 핵심 열쇠는 <strong>'디지털 전환을 통한 효율성 극대화'</strong>입니다. 인공지능(AI)과 클라우드를 전면 도입하여 인건비 및 제작 단가를 낮추고 유통 채널을 다각화합니다.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mt-8">
+                    <div>
+                        <h3 class="text-center font-bold text-gray-700 mb-4">제작 예산 및 리소스 배분 10년 전망</h3>
+                        <div class="chart-container">
+                            <canvas id="digitalChart"></canvas>
+                        </div>
+                        <p class="text-xs text-center text-gray-500 mt-2">TV 송출망 유지 비용을 점진 축소, 디지털 플랫폼 제작에 재투자</p>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="p-4 border border-gray-200 rounded-lg hover:shadow-md transition">
+                            <h4 class="font-bold text-blue-700 mb-1">&#129302; AI 기반 제작 자동화</h4>
+                            <p class="text-sm text-gray-600">취재 영상의 자동 텍스트 변환(STT), AI 뉴스 자막 생성, 로컬 사투리 인식 특화 모델 적용으로 단순 편집 업무 시간 50% 단축.</p>
+                        </div>
+                        <div class="p-4 border border-gray-200 rounded-lg hover:shadow-md transition">
+                            <h4 class="font-bold text-blue-700 mb-1">&#9729;&#65039; 클라우드 통합 CMS 구축</h4>
+                            <p class="text-sm text-gray-600">지역국 간, 그리고 본사-지역국 간 물리적 장비의 한계를 넘어 웹 브라우저만으로 영상 편집 및 송출이 가능한 클라우드 제작 환경 완성.</p>
+                        </div>
+                        <div class="p-4 border border-gray-200 rounded-lg hover:shadow-md transition">
+                            <h4 class="font-bold text-blue-700 mb-1">&#128250; FAST (Free Ad-supported Streaming TV) 채널 확장</h4>
+                            <p class="text-sm text-gray-600">지역국 아카이브 콘텐츠를 활용해 24시간 지역 전문 무료 스트리밍 채널을 국내외 스마트TV 플랫폼에 론칭하여 새로운 수익 창출.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="roadmap" class="section-content">
+            <div class="bg-white rounded-xl shadow p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-gray-800 border-b pb-4 mb-8">10년 실행 로드맵 (2026 ~ 2035)</h2>
+                
+                <div class="relative pl-10 py-4 max-w-4xl mx-auto">
+                    <div class="roadmap-line"></div>
+                    
+                    <div class="relative mb-12">
+                        <div class="roadmap-node top-1"></div>
+                        <div class="bg-gray-50 p-5 rounded-lg border border-gray-200 shadow-sm ml-4">
+                            <span class="inline-block bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded text-sm mb-2">Phase 1: 구조 개편 및 인프라 구축 (2026-2028)</span>
+                            <h3 class="font-bold text-lg mb-2">디지털 퍼스트(Digital-First) 시범 운영</h3>
+                            <ul class="list-disc pl-5 text-gray-600 text-sm space-y-1">
+                                <li>지역국 메인 뉴스 TV 편성 축소 및 모바일 우선 송고 원칙 확립</li>
+                                <li>거점 지역국 중심 클라우드 편집 시스템 1차 도입</li>
+                                <li>지역 크리에이터 협업 랩 시범 운영 및 예산 10% 할당</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="relative mb-12">
+                        <div class="roadmap-node top-1"></div>
+                        <div class="bg-gray-50 p-5 rounded-lg border border-gray-200 shadow-sm ml-4">
+                            <span class="inline-block bg-blue-500 text-white font-bold px-3 py-1 rounded text-sm mb-2">Phase 2: 콘텐츠 혁신 및 AI 도입 (2029-2031)</span>
+                            <h3 class="font-bold text-lg mb-2">AI 워크플로우 안착 및 하이퍼 로컬 확산</h3>
+                            <ul class="list-disc pl-5 text-gray-600 text-sm space-y-1">
+                                <li>AI 기반 자동 자막, 번역, 아카이브 태깅 시스템 전면 적용</li>
+                                <li>데이터 저널리즘 팀 전국 네트워크 연계 및 심층 보도 정례화</li>
+                                <li>지역 특화 FAST 채널 3개 이상 론칭 (역사, 자연, 먹거리 등)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="roadmap-node top-1" style="background-color: #0369a1;"></div>
+                        <div class="bg-blue-50 p-5 rounded-lg border border-blue-200 shadow-sm ml-4">
+                            <span class="inline-block bg-blue-900 text-white font-bold px-3 py-1 rounded text-sm mb-2">Phase 3: 지속 가능한 공영 플랫폼 완성 (2032-2035)</span>
+                            <h3 class="font-bold text-lg mb-2">로컬 커뮤니티 플랫폼으로의 완성</h3>
+                            <ul class="list-disc pl-5 text-gray-600 text-sm space-y-1">
+                                <li>방송국이 아닌 '지역 정보 통합 플랫폼' 앱으로 기능 전환</li>
+                                <li>메타버스/인터랙티브 지역 공론장 정례화 및 지자체 소통 허브 역할 수행</li>
+                                <li>디지털 유통 수익이 전체 지역국 수익의 60% 이상을 차지하는 구조 달성</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white text-center py-6 mt-12">
+        <p class="text-sm text-gray-400">본 대시보드는 KBS 지역국 정책 수립을 위한 내부 전략 기획용 프로토타입입니다.</p>
+    </footer>
+
+    <script>
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const sections = document.querySelectorAll('.section-content');
+        let chartsInitialized = {
+            status: false,
+            news: false,
+            digital: false
+        };
+        let myCharts = {};
+
+        function initStatusChart() {
+            if(chartsInitialized.status) return;
+            const ctx = document.getElementById('statusChart').getContext('2d');
+            myCharts.status = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['2015', '2020', '2025(현재)', '2030(예상)', '2035(전망)'],
+                    datasets: [
+                        {
+                            label: '선형 TV 시청 시간',
+                            data: [180, 140, 95, 60, 40],
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: '디지털/모바일 시청 시간',
+                            data: [30, 80, 150, 210, 250],
+                            borderColor: '#0ea5e9',
+                            backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: { mode: 'index', intersect: false }
+                    },
+                    scales: {
+                        y: { title: { display: true, text: '일평균 소비 시간 (분)' }, beginAtZero: true }
+                    }
+                }
+            });
+            chartsInitialized.status = true;
+        }
+
+        function initNewsChart() {
+            if(chartsInitialized.news) return;
+            const ctx = document.getElementById('newsChart').getContext('2d');
+            myCharts.news = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['단순 발생 보도(스트레이트)', '속보성(모바일/SNS)', '심층/데이터 저널리즘', '의제 설정 능력', '시청자 양방향 소통', '초밀착 지역성(Hyper-local)'],
+                    datasets: [
+                        {
+                            label: '현재 지역국 보도',
+                            data: [90, 40, 30, 50, 20, 50],
+                            backgroundColor: 'rgba(156, 163, 175, 0.2)',
+                            borderColor: '#9ca3af',
+                            pointBackgroundColor: '#9ca3af'
+                        },
+                        {
+                            label: '2035 미래 보도 목표',
+                            data: [20, 95, 90, 85, 90, 100],
+                            backgroundColor: 'rgba(37, 99, 235, 0.3)',
+                            borderColor: '#2563eb',
+                            pointBackgroundColor: '#2563eb'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { display: true },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    },
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+            chartsInitialized.news = true;
+        }
+
+        function initDigitalChart() {
+            if(chartsInitialized.digital) return;
+            const ctx = document.getElementById('digitalChart').getContext('2d');
+            myCharts.digital = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['TV 송출/시설 유지비', '선형 TV 프로 제작비', '디지털 전용 콘텐츠', 'AI/클라우드 기술 투자', '크리에이터/외부 협업'],
+                    datasets: [
+                        {
+                            label: '2025년 (현재)',
+                            data: [40, 45, 10, 3, 2],
+                            backgroundColor: ['#f87171', '#fb923c', '#38bdf8', '#c084fc', '#4ade80']
+                        },
+                        {
+                            label: '2035년 (목표)',
+                            data: [15, 20, 35, 15, 15],
+                            backgroundColor: ['#f87171', '#fb923c', '#38bdf8', '#c084fc', '#4ade80'],
+                            hidden: false 
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right' },
+                        title: { display: true, text: '내부 링: 2025 현재 / 외부 링: 2035 목표' }
+                    }
+                }
+            });
+            chartsInitialized.digital = true;
+        }
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => {
+                    b.classList.remove('active');
+                    b.classList.add('bg-white', 'text-gray-600');
+                    b.classList.remove('bg-blue-700', 'text-white');
+                });
+                sections.forEach(s => s.classList.remove('active'));
+
+                btn.classList.add('active');
+                btn.classList.remove('bg-white', 'text-gray-600');
+                
+                const targetId = btn.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+
+                if(targetId === 'status') initStatusChart();
+                if(targetId === 'news') initNewsChart();
+                if(targetId === 'digital') initDigitalChart();
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initStatusChart(); 
+        });
+    </script>
+</body>
+</html>
